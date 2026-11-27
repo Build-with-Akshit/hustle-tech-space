@@ -1,6 +1,8 @@
-# Git & GitHub Notes
+# Git & GitHub Notes — Complete Revision
 
-> **Reference Tutorial:** These notes and visual diagram were created from **[Complete Git and GitHub Tutorial for Beginners – Kunal Kushwaha](https://youtu.be/apGV9Kg7ics)** (`https://youtu.be/apGV9Kg7ics`).
+> **Video Walkthrough:** [Watch the full explanation on YouTube](https://youtu.be/uZiRB1JPx00) (`https://youtu.be/uZiRB1JPx00`)
+>
+> **Learning & Notes Credit:** Learned & created from **[Complete Git and GitHub Tutorial – Kunal Kushwaha](https://youtu.be/apGV9Kg7ics)** (`https://youtu.be/apGV9Kg7ics`)
 >
 > [⬅️ Back to Repository Index](../../README.md)
 
@@ -9,13 +11,15 @@
 ## Table of Contents
 
 - [Visual Workflow Diagram](#visual-workflow-diagram)
+- [The 4 Core Stages of Git](#the-4-core-stages-of-git)
 - [1. Setup & Inspect](#1-setup--inspect)
 - [2. Core Local Workflow](#2-core-local-workflow)
 - [3. Remote Repositories & Fork Sync (`origin` vs `upstream`)](#3-remote-repositories--fork-sync-origin-vs-upstream)
-- [4. Branching & Golden PR Rule](#4-branching--golden-pr-rule)
-- [5. Merge, HEAD & Conflicts](#5-merge-head--conflicts)
-- [6. Squash Commits (Interactive Rebase)](#6-squash-commits-interactive-rebase)
-- [7. Open Source Pull Request (PR) Flow](#7-open-source-pull-request-pr-flow)
+- [4. Branching & Reset](#4-branching--reset)
+- [5. Golden Rule for Open Source PRs](#5-golden-rule-for-open-source-prs)
+- [6. Merge, HEAD & Conflicts](#6-merge-head--conflicts)
+- [7. Squash Commits (Interactive Rebase)](#7-squash-commits-interactive-rebase)
+- [8. End-to-End Open Source PR Flow](#8-end-to-end-open-source-pr-flow)
 - [References & Credits](#references--credits)
 
 ---
@@ -28,9 +32,26 @@
 
 ---
 
+## The 4 Core Stages of Git
+
+Git tracks your project across **4 main stages**:
+
+| Stage | Location | Meaning |
+|-------|----------|---------|
+| **1. Untracked** | Local | Files in your folder that Git isn't tracking yet |
+| **2. Staged** | Local | Changes marked and ready to be saved in the next commit |
+| **3. Committed** | Local | Saved snapshot in your local Git history |
+| **4. Pushed** | Remote (GitHub / GitLab) | Commits synced to a remote server repository |
+
+> **Backstage (Stash)** also lives locally — it temporarily holds staged/modified changes off to the side without committing them.
+>
+> **Tip:** Before you can push any local project to GitHub/GitLab, it must first be a Git repository (`git init`).
+
+---
+
 ## 1. Setup & Inspect
 
-Commands used for initial Git configuration, starting/cloning a repo, and inspecting repo state:
+Commands for first-time configuration, initializing/cloning repositories, and inspecting state:
 
 ```bash
 # First-time setup
@@ -38,12 +59,12 @@ git config --global user.name "<your-name>"
 git config --global user.email "<your-email>"
 
 # Initialize or download a repository
-git init                  # Initialize a new local Git repository
-git clone <repo-url>      # Clone an existing remote repository
+git init                  # Initialize Git tracking in a local project folder
+git clone <repo-url>      # Clone an existing remote repository to your system
 
 # Inspect status, history & remotes
 git status                # Check untracked, modified, and staged files
-git log                   # View commit history and commit hashes
+git log                   # View commit history and copy commit hashes
 git remote -v             # Verify linked remote URLs (origin & upstream)
 ```
 
@@ -51,12 +72,9 @@ git remote -v             # Verify linked remote URLs (origin & upstream)
 
 ## 2. Core Local Workflow
 
-Understanding how files move between **Untracked**, **Staged**, **Backstage (Stash)**, and **Committed (Local)** states:
-
 ### A. Untracked ↔ Staged
-- **Untracked:** Newly created files not yet tracked by Git.
-- **Stage changes:** Move all modified/new files to the staging area before committing.
-- **Unstage changes:** Remove a file from the staging area without losing your edits.
+- **Stage changes:** Move new/modified files from Untracked to the Staged area.
+- **Unstage changes:** Pull a file back out of the Staged area without deleting your edits.
 
 ```bash
 git add -A                      # Stage all changes across the repository
@@ -64,22 +82,23 @@ git add .                       # Stage changes in the current directory
 git restore --staged <file>     # Unstage a specific file
 ```
 
-### B. Backstage (Stash)
-Use stash when you want to temporarily set aside uncommitted work without making a commit (for example, to switch branches).
+### B. Committed (Local History) & Reset
+- `-m` stands for **message** — a short description of what changed in that commit.
+- `git reset <hash>` moves your commit history back to a specific commit hash.
 
 ```bash
-git stash          # Move current changes backstage
-git stash pop      # Re-apply the latest stashed changes and remove from stash
-git stash clear    # Permanently discard all stashed changes (send to void)
+git commit -m "<commit-message>"   # Save staged changes into local history
+git reset <hash>                   # Move back to an earlier commit hash
 ```
 
-### C. Committed (Local History) & Reset
-- Committing saves a snapshot of staged changes into your local Git history.
-- Resetting moves your branch history back to a previous commit `<hash>`.
+### C. Backstage (Stash)
+Use **Stash** when you are mid-way through a task, don't want to commit half-finished work, and need a clean working folder for something urgent:
 
 ```bash
-git commit -m "<commit-message>"   # Save staged changes to local history
-git reset <hash>                   # Revert commit pointer back to a specific commit hash
+git add .          # Stage the work you want to shelve
+git stash          # Send staged changes backstage (clears working directory)
+git stash pop      # Bring back the stashed changes from backstage when ready
+git stash clear    # Permanently clear backstage (send to void — cannot be undone)
 ```
 
 ---
@@ -88,42 +107,50 @@ git reset <hash>                   # Revert commit pointer back to a specific co
 
 | Remote Name | Meaning |
 |-------------|---------|
-| `origin` | **Your own** GitHub repository (or your fork) |
+| `origin` | **Your own** GitHub/GitLab repository (or your forked copy) |
 | `upstream` | The **original repository** you forked from |
 
 ### Working with `origin` (Your Remote Repo)
 ```bash
-git remote add origin <link>       # Connect local repo to your GitHub repo
-git push origin <branch>           # Push local branch commits to your remote repo
-git push origin <branch> -f        # Force push (use carefully after rebase/squash)
-git fetch                          # Download remote changes without merging
+git remote add origin <link>       # Connect your local repo to your remote repo
+git remote -v                      # Confirm origin/upstream links are connected
+git push origin <branch>           # Push commits (e.g., main, master, or feature branch)
+git push origin <branch> -f        # Force push (used after rewriting history like rebase/squash)
+git fetch                          # Bring remote changes you don't have locally yet
 ```
 
 ### Working with `upstream` (Original / Forked-From Repo)
+When contributing to an open-source repo, you fork it first (creating a copy under your own account), then link the original repo as `upstream`:
+
 ```bash
-git remote add upstream <repo-link>   # Link the original repository as upstream
-git fetch --all --prune               # Fetch all remotes & remove deleted remote refs
-git pull upstream main                # Pull & merge updates from upstream's main branch
+git remote add upstream <repo-link>   # Connect the original repository as upstream
+git fetch --all --prune               # Fetch all branches & remove stale deleted-branch refs
+git pull upstream main                # Pull and sync directly from upstream's main branch
 ```
 
-> **Important Note (from [45:48](https://youtu.be/apGV9Kg7ics?t=2748) in the tutorial):**
-> You cannot run `git push upstream <branch>` unless you have write access to the original repository. In open source contributions, always push to **`origin`** and open a Pull Request (PR).
+- `--all` fetches updates across all remotes/branches.
+- `--prune` avoids keeping useless references to branches that were deleted on the remote.
+
+> **Important Note (from [45:48](https://youtu.be/apGV9Kg7ics?t=2748) in Kunal Kushwaha's tutorial):**
+> You can only run `git push upstream <branch>` if you have direct write access to the original repository. For normal open-source contributions, always push to **`origin`** and open a Pull Request (PR).
 
 ---
 
-## 4. Branching & Golden PR Rule
+## 4. Branching & Reset
 
-### Branch Creation
+### Branch Creation & Switching
+`git branch <new>` creates a branch in the background while keeping you on your current branch; `git checkout` or `git switch` moves you onto it:
+
 ```bash
-# Separate commands
+# Step-by-step
 git branch <new>
 git checkout <new>
 
-# Shortcut (create + switch in one step)
+# Shortcut (create + switch in one command)
 git checkout -b <new>
 
-# Modern alternative
-git switch <branch>
+# Modern alternative (same behavior as checkout)
+git switch <new>
 git switch -c <new>
 ```
 
@@ -134,30 +161,40 @@ git branch -r              # Show remote branches (origin, upstream) — or --re
 git branch -a              # Show all branches (local + remote) — or --all
 ```
 
-### Reset Branch to Any Point
+### Reset to Any Point
+Use `git log` to find any commit hash, or reset cleanly to `upstream/main`:
+
 ```bash
+git reset --hard <hash>           # Reset working tree & history to a specific commit (drops later work)
 git reset --hard upstream/main    # Reset current branch cleanly to match upstream/main
 ```
 
-### Golden Rule for Pull Requests
+*(Note: `upstream` must already be connected via `git remote add upstream <repo-link>` before resetting to `upstream/main`.)*
+
+---
+
+## 5. Golden Rule for Open Source PRs
+
 > ⭐ **One branch can open only 1 PR until it gets merged.**
 >
-> **One branch = One feature** — always create a fresh branch for each new feature or bug fix so commits from different tasks don't get mixed into an open PR.
+> **One branch = One feature**
+
+**Why this matters:**
+Suppose you create a feature branch, commit, push to `origin`, and open a Pull Request (showing 1 commit). While waiting for that PR to be reviewed/merged, if you make more changes on that **same branch** and push to `origin`, those new commits automatically get added to the **same open PR** until it gets merged. Always create a fresh branch for every separate feature or bug fix.
 
 ---
 
-## 5. Merge, HEAD & Conflicts
+## 6. Merge, HEAD & Conflicts
 
-- **`HEAD`:** A pointer that indicates the currently active branch or commit you are on.
+- **`HEAD`:** Pointer to your currently active branch or commit.
 - **`git merge <branch>`:** Combines changes from `<branch>` into your current branch.
-- **Merge Conflict:** Occurs when the same line(s) in a file are edited differently across two branches being merged.
-  - **How to resolve:** Open the conflicted file, choose/edit the final code between conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`), then run `git add <file>` and `git commit`.
+- **Merge Conflict:** Happens when the same line(s) are edited differently across two branches. Resolve the conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) manually in your editor, then run `git add <file>` and `git commit`.
 
 ---
 
-## 6. Squash Commits (Interactive Rebase)
+## 7. Squash Commits (Interactive Rebase)
 
-Squashing combines multiple messy/work-in-progress commits into a single clean commit (combining them into the commit just above the squashed ones) before opening a Pull Request:
+If you made multiple small commits (`commit 1`, `commit 2`, `commit 3`, `commit 4`) and want to combine them into one clean commit (combining them into the commit just above the squashed ones) before or during a PR:
 
 ```bash
 git rebase -i <hash>
@@ -165,34 +202,32 @@ git rebase -i <hash>
 git rebase --interactive <hash>
 ```
 
-1. Find the commit hash just before the commits you want to combine (using `git log`).
-2. In the interactive editor, keep the topmost commit as `pick` and change the commits below it from `pick` to `squash` (or `s`).
-3. Save and write the combined commit message.
-4. If the branch was already pushed earlier to your fork, update it with `git push origin <branch> -f`.
+1. Run `git log` and copy the `<hash>` of the commit **just before/below** the commits you want to combine.
+2. In the interactive editor, keep the topmost commit as `pick` and change the commits below it to `squash` (or `s`).
+3. Save and finalize the combined commit message.
+4. If already pushed to your fork, update the remote branch with `git push origin <branch> -f`.
 
 ---
 
-## 7. Open Source Pull Request (PR) Flow
-
-Complete end-to-end contribution cycle:
+## 8. End-to-End Open Source PR Flow
 
 ```text
-Fork (GitHub) → Clone → Add Upstream → Create Branch → Commit → Push (origin) → Open PR
+Fork (GitHub) → Clone → Add Upstream → Create Branch → Commit → Test/Verify → Push (origin) → Open PR
 ```
 
-1. **Fork** the original repository (`upstream`) to your GitHub account (`origin`).
-2. **Clone** your fork: `git clone <your-fork-url>`
+1. **Fork** the original project (`upstream`) to your GitHub account (`origin`).
+2. **Clone** your fork locally: `git clone <your-fork-url>`
 3. **Add upstream**: `git remote add upstream <original-repo-url>`
-4. **Create a feature branch**: `git checkout -b <feature-branch>` *(1 branch = 1 feature)*
-5. **Make edits, stage & commit**: `git add .` → `git commit -m "<message>"`
-6. **Sync & clean up commits (if needed)**: `git fetch --all --prune` / `git rebase -i <hash>`
+4. **Create a dedicated branch**: `git checkout -b <feature-branch>` *(1 branch = 1 feature)*
+5. **Make changes, test, stage & commit**: `git add .` → `git commit -m "<message>"`
+6. **Clean up / sync if needed**: `git fetch --all --prune`, `git rebase -i <hash>`
 7. **Push to `origin`**: `git push origin <feature-branch>`
-8. **Open a Pull Request** on GitHub from your `origin/<feature-branch>` into `upstream/main`.
+8. **Open a Pull Request** on GitHub from `origin/<feature-branch>` to `upstream/main`.
 
 ---
 
 ## References & Credits
 
-- **Primary Video Reference:** [Complete Git and GitHub Tutorial](https://youtu.be/apGV9Kg7ics) by **Kunal Kushwaha** (`https://youtu.be/apGV9Kg7ics`)
-  - Key topic referenced for upstream push permissions: [Fork & Pull Request workflow (~45:48)](https://youtu.be/apGV9Kg7ics?t=2748)
-- **Notes & Visual Diagram:** Created by Akshit for [hustle-tech-space](../../README.md) ([YouTube @sanki_ceo](https://youtube.com/@sanki_ceo))
+- **Video Walkthrough:** [Git & GitHub Complete Revision](https://youtu.be/uZiRB1JPx00) by **Akshit** ([YouTube @sanki_ceo](https://youtube.com/@sanki_ceo))
+- **Learning & Notes Credit:** [Complete Git and GitHub Tutorial](https://youtu.be/apGV9Kg7ics) by **Kunal Kushwaha** (`https://youtu.be/apGV9Kg7ics` — including [45:48](https://youtu.be/apGV9Kg7ics?t=2748) on upstream push permissions)
+- **Repository Index:** [hustle-tech-space](../../README.md)
