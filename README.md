@@ -10,28 +10,43 @@ Visual-first tech notes, workflow diagrams, and practical command cheatsheets �
 
 - [Notes Index](#notes-index)
 - [Dev Tools](#dev-tools)
+- [CS Fundamentals](#cs-fundamentals)
 
 ---
 
 ## Notes Index
 
-| # | Category | Topic | Notes | Visual Diagram | Reference |
-|---|----------|-------|-------|----------------|-----------|
-| 1 | Dev Tools | Git & GitHub Workflow | [Github.md](./dev-tools/git-&-github/Github.md) | [git-notes.png](./dev-tools/git-&-github/git-notes.png) | [Kunal Kushwaha – Git & GitHub](https://youtu.be/apGV9Kg7ics) |
+| # | Category | Topic | Notes | Visuals | Video | Credit / Source |
+|---|----------|-------|-------|---------|-------|-----------------|
+| 1 | Dev Tools | Git & GitHub Workflow | [Github.md](./dev-tools/git-&-github/Github.md) | [git-notes.png](./dev-tools/git-&-github/git-notes.png) | [Watch](https://youtu.be/uZiRB1JPx00) | [Kunal Kushwaha](https://youtu.be/apGV9Kg7ics) |
+| 2 | CS Fundamentals | Introduction to Programming (Java, Paradigms & Memory) | [intro-to-programming.md](./cs-fundamentals/intro-to-programming/intro-to-programming.md) | Embedded SVG flow | [Watch](https://youtu.be/NH1lSqF8dRY) | *In Video Description* |
 
 ---
 
 ## Dev Tools
 
 ### [Git & GitHub Complete Notes](./dev-tools/git-&-github/Github.md)
+- **Video Walkthrough:** [Git & GitHub Complete Revision (YouTube)](https://youtu.be/uZiRB1JPx00)
 - **Visual Diagram:** [`git-notes.png`](./dev-tools/git-&-github/git-notes.png)
 - **What's Included:**
-  - Setup & Inspect (`git config`, `git init`, `git clone`, `git status`, `git log`, `git remote -v`)
-  - Core Local Lifecycle (`Untracked` → `Staged` → `Committed` & `git stash`)
-  - Working with Remotes (`origin` vs `upstream`) & Fork Syncing
-  - Branching, Merge Conflicts, `HEAD`, and Commit Squashing (`git rebase -i`)
-  - End-to-End Open Source Pull Request (PR) Flow
-- **Tutorial Reference:** [Complete Git and GitHub Tutorial – Kunal Kushwaha](https://youtu.be/apGV9Kg7ics)
+  - The 4 Git Stages (`Untracked`, `Staged`, `Committed`, `Pushed`) + `Backstage` (`git stash`)
+  - Setup & Inspect (`git init`, `git status`, `git log`, `git remote -v`)
+  - Remotes & Fork Sync (`origin` vs `upstream`, `git fetch --all --prune`, `git pull upstream main`)
+  - Branching, `git switch`, `git reset --hard`, and the `1 Branch = 1 Feature / 1 PR` rule
+  - Merge Conflicts, `HEAD`, Commit Squashing (`git rebase -i`), and Open Source PR Flow
+- **Learning & Notes Credit:** [Complete Git and GitHub Tutorial – Kunal Kushwaha](https://youtu.be/apGV9Kg7ics)
+
+---
+
+## CS Fundamentals
+
+### [Introduction to Programming — Language Types & Memory Management](./cs-fundamentals/intro-to-programming/intro-to-programming.md)
+- **Video Walkthrough:** [Introduction to Programming (YouTube)](https://youtu.be/NH1lSqF8dRY)
+- **What's Included:**
+  - Statically Typed (Java) vs Dynamically Typed (Python) languages & compile-time vs runtime behavior
+  - 3 Programming Paradigms: Procedural, Functional (pure functions), and Object-Oriented Programming (Class, Object, Features & Behavior)
+  - Hybrid Nature of modern languages (Java, JavaScript/TypeScript, Python)
+  - Memory Management: Stack vs Heap memory, shared object references, and automatic Garbage Collection in Java vs manual memory freeing in C/C++
 
 ---
 
